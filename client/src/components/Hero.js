@@ -67,6 +67,8 @@ function PortraitFrame({ className = '', ...rest }) {
   );
 }
 
+const PIN_QUERY = '(min-width: 1024px) and (min-height: 700px)';
+
 export default function Hero({ intro = false }) {
   const [solo, setSolo] = useState(intro);
   const [overlayDone, setOverlayDone] = useState(!intro);
@@ -77,14 +79,18 @@ export default function Hero({ intro = false }) {
   const heroRef = useRef(null);
   // Plain scrollY over the hero's height: a useScroll target would track the pinned (sticky) box and never progress.
   const { scrollY } = useScroll();
+  // Pin only where the bento is exactly one screen (index.css: lg and 700px tall); shorter desktops would hide its bottom.
+  const pinned = () => window.matchMedia(PIN_QUERY).matches;
   const progress = useTransform(scrollY, (y) => {
     const h = heroRef.current ? heroRef.current.offsetHeight : 1;
     // On phones the hero is several screens tall, so only its last screen fades; earlier tiles stay readable.
-    const from = window.innerWidth >= 1024 ? 0 : Math.max(h - window.innerHeight, 0);
+    const from = pinned() ? 0 : Math.max(h - window.innerHeight, 0);
     return Math.min(Math.max((y - from) / (h - from || 1), 0), 1);
   });
-  const scale = useTransform(progress, (p) => 1 - p * (window.innerWidth >= 1024 ? 0.06 : 0.03));
-  const opacity = useTransform(progress, (p) => 1 - p * (window.innerWidth >= 1024 ? 0.65 : 0.5));
+  const scale = useTransform(progress, (p) => 1 - p * (pinned() ? 0.06 : 0.03));
+  const opacity = useTransform(progress, (p) => 1 - p * (pinned() ? 0.65 : 0.5));
+  // Once the page fully covers the pinned hero, keep its links out of the Tab order so focus never lands unseen.
+  const visibility = useTransform(progress, (p) => (p >= 1 && pinned() ? 'hidden' : 'visible'));
 
   // Size the solo portrait to the slot's aspect so the hand-off is a pure move + uniform scale.
   useLayoutEffect(() => {
@@ -116,7 +122,7 @@ export default function Hero({ intro = false }) {
   }, [intro]);
 
   return (
-    <section ref={heroRef} aria-labelledby="hero-title" className={`gutter ${reduce ? '' : 'lg:sticky lg:top-0'} pb-3 pt-[76px] min-[1440px]:pb-4 min-[1440px]:pt-20`}>
+    <section ref={heroRef} aria-labelledby="hero-title" className={`gutter ${reduce ? '' : '[@media(min-width:1024px)_and_(min-height:700px)]:sticky [@media(min-width:1024px)_and_(min-height:700px)]:top-0'} pb-3 pt-[76px] min-[1440px]:pb-4 min-[1440px]:pt-20`}>
       {!overlayDone && (
         <>
           <motion.div
@@ -139,7 +145,7 @@ export default function Hero({ intro = false }) {
           )}
         </>
       )}
-      <motion.div style={reduce ? undefined : { scale, opacity }} className="bento">
+      <motion.div style={reduce ? undefined : { scale, opacity, visibility }} className="bento">
         <Tile index={0} start={start} className="tile area-name flex flex-col justify-between gap-16 lg:gap-2">
           <p className="label">{personalInfo.title} · {personalInfo.location}</p>
           <div className="[container-type:inline-size]">

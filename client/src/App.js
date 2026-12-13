@@ -27,7 +27,7 @@ function App() {
   const [intro] = useState(shouldPlayIntro);
   // The browser looks for the #hash target before React renders it, so a shared link would stay at the top.
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const id = window.location.hash.slice(1);
     const el = id && document.getElementById(id);
     if (!el) return;
     el.scrollIntoView({ behavior: 'instant' });
