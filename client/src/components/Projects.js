@@ -56,7 +56,7 @@ export default function Projects() {
       <h3 className="label mb-2 mt-16">More work</h3>
       <ul>
         {more.map((p, i) => (
-          <Reveal as="li" index={i} key={p.id} id={`project-${p.id}`} className="scroll-mt-28 flex items-center gap-4 border-t border-line py-3">
+          <Reveal as="li" index={i} key={p.id} id={`project-${p.id}`} className="scroll-mt-28 flex items-start gap-4 border-t border-line py-4">
             {p.image ? (
               <img src={p.image} alt={p.imageAlt} loading="lazy" className={`h-8 w-8 shrink-0 rounded ${p.imageFull ? 'object-cover' : 'bg-white object-contain p-1'}`} />
             ) : (
@@ -64,7 +64,8 @@ export default function Projects() {
                 {p.mark || p.title.charAt(0)}
               </span>
             )}
-            <div className="min-w-0 flex-1 md:flex md:items-baseline md:gap-x-4">
+            <div className="min-w-0 flex-1">
+            <div className="md:flex md:items-baseline md:gap-x-4">
               <div className="flex flex-wrap items-baseline gap-x-3">
                 <h4 className="font-medium text-ink">{p.title}</h4>
                 {p.win ? <span className="text-sm font-medium text-win">{p.win}</span> : null}
@@ -83,6 +84,9 @@ export default function Projects() {
                   </ul>
                 ) : null}
               </div>
+            </div>
+            {p.outcome ? <p className="mt-2 max-w-[72ch] text-sm text-muted">{p.outcome}</p> : null}
+            {p.note ? <p className="mt-1 text-xs text-faint">{p.note}</p> : null}
             </div>
           </Reveal>
         ))}

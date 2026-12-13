@@ -3,7 +3,7 @@ export const experience = [
     dates: 'Mar 2026 – Present',
     current: true,
     role: 'Software Engineer',
-    org: 'Darrbak, Muscat · Hybrid',
+    org: 'Darrbak, Muscat',
     href: 'https://darrbak.om',
     summary: 'Build and ship full-stack features end to end: React/TypeScript interfaces, Node.js APIs and the database schemas behind them. Work on the data layer of the Experience platform, from the booking, payment and provider-management schemas to the architecture decisions behind the payments-gateway migration, identity-provider integration and partner webhooks. Maintain the CI/CD deployment pipelines across the company’s four repositories.',
   },
