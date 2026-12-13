@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { personalInfo } from '../constants/socials';
+import ViewCount from './ViewCount';
 
 const links = [
   { label: 'Work', href: '#work' },
@@ -42,9 +43,12 @@ export default function Navbar({ intro = false }) {
       transition={{ duration: 0.4, ease: 'easeOut', delay: 1.4 }}
       className={`fixed inset-x-0 top-0 z-50 h-16 border-b transition-colors duration-200 ${solid ? 'border-line bg-bg' : 'border-transparent bg-transparent'}`}>
       <nav aria-label="Primary" className="wrap flex h-full items-center justify-between">
-        <a href="#top" className="text-sm font-medium text-ink transition-colors duration-200 hover:text-accent">
-          {personalInfo.name}
-        </a>
+        <div className="whitespace-nowrap text-sm">
+          <a href="#top" className="text-sm font-medium text-ink transition-colors duration-200 hover:text-accent">
+            {personalInfo.name}
+          </a>
+          <ViewCount />
+        </div>
 
         <ul className="hidden items-center gap-8 md:flex">
           {links.map(({ label, href }) => (
