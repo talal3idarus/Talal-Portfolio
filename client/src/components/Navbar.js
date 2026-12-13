@@ -1,193 +1,92 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { personalInfo } from '../constants/socials';
 
-const Navbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+const links = [
+  { label: 'Work', href: '#work' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'About', href: '#about' },
+  { label: 'Contact', href: '#contact' },
+];
+
+export default function Navbar({ intro = false }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      setIsScrolled(scrollTop > 50);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navItems = [
-    { name: 'Home', href: '#home' },
-    { name: 'About', href: '#about' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Experience', href: '#experience' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Achievements', href: '#achievements' },
-    { name: 'Contact', href: '#contact' }
-  ];
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        menuButton.current.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open]);
 
-  const scrollToSection = (href) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMobileMenuOpen(false);
-    }
-  };
+  const solid = scrolled || open;
 
   return (
-    <nav 
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ease-in-out ${
-        isScrolled 
-          ? 'bg-primary/95 backdrop-blur-md shadow-lg' 
-          : 'bg-transparent'
-      }`}
-    >
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <div className="flex items-center">
-            <a 
-              href="#home" 
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('#home');
-              }}
-              className="flex items-center gap-3 group"
-            >
-              <div className="w-10 h-10 bg-gradient-accent rounded-lg flex items-center justify-center font-bold text-white text-lg shadow-warm group-hover:shadow-xl transition-all duration-300 group-hover:scale-105">
-                TA
-              </div>
-              <span className={`font-bold text-lg transition-colors duration-300 ${
-                isScrolled ? 'text-white' : 'text-text'
-              }`}>
-                Talal Ahmed
-              </span>
+    <motion.header
+      initial={intro ? { opacity: 0 } : false}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4, ease: 'easeOut', delay: 1.4 }}
+      className={`fixed inset-x-0 top-0 z-50 h-16 border-b transition-colors duration-200 ${solid ? 'border-line bg-bg' : 'border-transparent bg-transparent'}`}>
+      <nav aria-label="Primary" className="wrap flex h-full items-center justify-between">
+        <a href="#top" className="text-sm font-medium text-ink transition-colors duration-200 hover:text-accent">
+          {personalInfo.name}
+        </a>
+
+        <ul className="hidden items-center gap-8 md:flex">
+          {links.map(({ label, href }) => (
+            <li key={href}>
+              <a href={href} className="text-sm text-muted transition-colors duration-200 hover:text-ink">{label}</a>
+            </li>
+          ))}
+          <li>
+            <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-ink transition-colors duration-200 hover:text-accent">
+              CV
             </a>
-          </div>
+          </li>
+        </ul>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection(item.href);
-                }}
-                className={`nav-link transition-all duration-300 ${
-                  isScrolled 
-                    ? 'text-white hover:text-accent-gold' 
-                    : 'text-text hover:text-primary'
-                }`}
-              >
-                {item.name}
-              </a>
-            ))}
-          </div>
-
-          {/* CTA Button */}
-          <div className="hidden md:flex items-center gap-4">
-            <a
-              href={personalInfo.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`btn ${
-                isScrolled 
-                  ? 'bg-accent-gold hover:bg-accent-gold-dark text-white' 
-                  : 'btn-primary'
-              } transition-all duration-300`}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14,2 14,8 20,8"/>
-                <line x1="16" y1="13" x2="8" y2="13"/>
-                <line x1="16" y1="17" x2="8" y2="17"/>
-              </svg>
-              Resume
-            </a>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`p-2 rounded-lg transition-colors duration-300 ${
-                isScrolled 
-                  ? 'text-white hover:bg-white/10' 
-                  : 'text-text hover:bg-surface'
-              }`}
-            >
-              <svg 
-                width="24" 
-                height="24" 
-                viewBox="0 0 24 24" 
-                fill="none" 
-                stroke="currentColor" 
-                strokeWidth="2"
-                className={`transform transition-transform duration-300 ${
-                  isMobileMenuOpen ? 'rotate-45' : ''
-                }`}
-              >
-                {isMobileMenuOpen ? (
-                  <>
-                    <line x1="18" y1="6" x2="6" y2="18"/>
-                    <line x1="6" y1="6" x2="18" y2="18"/>
-                  </>
-                ) : (
-                  <>
-                    <line x1="3" y1="6" x2="21" y2="6"/>
-                    <line x1="3" y1="12" x2="21" y2="12"/>
-                    <line x1="3" y1="18" x2="21" y2="18"/>
-                  </>
-                )}
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Menu */}
-        <div 
-          className={`md:hidden absolute top-full left-0 right-0 bg-surface/95 backdrop-blur-md border-t border-border transition-all duration-300 overflow-hidden ${
-            isMobileMenuOpen 
-              ? 'max-h-96 opacity-100' 
-              : 'max-h-0 opacity-0'
-          }`}
+        <button
+          ref={menuButton}
+          type="button"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpen(!open)}
+          className="w-14 text-right text-sm font-medium text-ink transition-colors duration-200 hover:text-accent md:hidden"
         >
-          <div className="py-4 space-y-2">
-            {navItems.map((item, index) => (
-              <a
-                key={item.name}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection(item.href);
-                }}
-                className="block px-4 py-3 text-text hover:text-primary hover:bg-primary/10 transition-all duration-300 animate-slideInLeft"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                {item.name}
-              </a>
-            ))}
-            <div className="px-4 pt-4">
-              <a
-                href={personalInfo.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary w-full justify-center animate-slideInLeft"
-                style={{ animationDelay: `${navItems.length * 0.1}s` }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14,2 14,8 20,8"/>
-                </svg>
-                Download Resume
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </nav>
-  );
-};
+          {open ? 'Close' : 'Menu'}
+        </button>
 
-export default Navbar;
+        {open && (
+          <ul id="mobile-menu" className="absolute inset-x-0 top-16 border-b border-line bg-bg px-6 pb-6 pt-2 md:hidden">
+            {links.map(({ label, href }) => (
+              <li key={href}>
+                <a href={href} onClick={() => setOpen(false)} className="block py-3 text-2xl font-medium text-ink transition-colors duration-200 hover:text-accent">
+                  {label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="block py-3 text-2xl font-medium text-ink transition-colors duration-200 hover:text-accent">
+                CV
+              </a>
+            </li>
+          </ul>
+        )}
+      </nav>
+    </motion.header>
+  );
+}

@@ -1,107 +1,64 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
+import Navbar from './components/Navbar';
+import Hero, { INTRO_KEY } from './components/Hero';
+import Projects from './components/Projects';
+import Experience from './components/Experience';
+import About from './components/About';
+import Recognition from './components/Recognition';
+import Contact from './components/Contact';
+import Band from './components/Band';
 
-// Import CSS styles
-import './styles/index.css';
+const ROLES = ['Software Engineer', 'Web', 'Mobile', 'AI'];
+const STACK = ['React', 'Node.js', 'Flutter', 'Firebase', 'Python', 'MongoDB'];
 
-// Import all components
-import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import About from "./components/About";
-import Skills from "./components/Skills";
-import Experience from "./components/Experience";
-import Projects from "./components/Projects";
-import Achievements from "./components/Achievements";
-import Contact from "./components/Contact";
-import Footer from "./components/Footer";
+// Decided before the first paint so the tiles never flash before the intro.
+function shouldPlayIntro() {
+  try {
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      && !window.location.hash
+      && !window.sessionStorage.getItem(INTRO_KEY);
+  } catch (error) {
+    return false;
+  }
+}
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
-
+  const [intro] = useState(shouldPlayIntro);
+  // The browser looks for the #hash target before React renders it, so a shared link would stay at the top.
   useEffect(() => {
-    document.title = "Talal Ahmed Al Aidarus - Software Engineer & AI Developer";
-    
-    // Simulate loading time for dramatic effect
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 2500);
-
-    return () => clearTimeout(timer);
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'instant' });
+    const y = window.scrollY;
+    // A late web-font swap reflows the page (~200px on phones) and leaves the target under the fixed nav.
+    document.fonts.ready.then(() => {
+      if (window.scrollY === y) el.scrollIntoView({ behavior: 'instant' });
+    });
   }, []);
-
-  if (isLoading) {
-    return (
-      <div className="fixed inset-0 bg-background flex items-center justify-center z-50">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-gradient-accent rounded-full mx-auto mb-4 flex items-center justify-center animate-pulse">
-            <div className="text-2xl font-bold text-white">TA</div>
-          </div>
-          <div className="text-primary font-medium">Loading Portfolio...</div>
-          <div className="w-32 h-1 bg-surface rounded-full mx-auto mt-4 overflow-hidden">
-            <div className="h-full bg-gradient-accent animate-loading-bar"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-background relative">
-      {/* Navigation */}
-      <Navbar />
-      
-      {/* Main Content */}
-      <main>
-        {/* Hero Section */}
-        <section id="home" className="relative">
-          <Hero />
-        </section>
-
-        {/* About Section */}
-        <section id="about" className="relative">
-          <About />
-        </section>
-
-        {/* Skills Section */}
-        <section id="skills" className="relative">
-          <Skills />
-        </section>
-
-        {/* Experience Section */}
-        <section id="experience" className="relative">
-          <Experience />
-        </section>
-
-        {/* Projects Section */}
-        <section id="projects" className="relative">
-          <Projects />
-        </section>
-
-        {/* Achievements Section */}
-        <section id="achievements" className="relative">
-          <Achievements />
-        </section>
-
-        {/* Contact Section */}
-        <section id="contact" className="relative">
-          <Contact />
-        </section>
-      </main>
-
-      {/* Footer */}
-      <Footer />
-      
-      {/* Background decorative elements - Technology meets creativity */}
-      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        {/* Primary teal glow */}
-        <div className="absolute -top-40 -right-32 w-80 h-80 bg-primary rounded-full mix-blend-multiply filter blur-xl opacity-10 animate-pulse"></div>
-        {/* Warm orange accent */}
-        <div className="absolute -bottom-40 -left-32 w-80 h-80 bg-accent-orange rounded-full mix-blend-multiply filter blur-xl opacity-10 animate-pulse" style={{animationDelay: '1s'}}></div>
-        {/* Gold creativity highlight */}
-        <div className="absolute top-40 left-1/2 w-80 h-80 bg-accent-gold rounded-full mix-blend-multiply filter blur-xl opacity-8 animate-pulse" style={{animationDelay: '2s'}}></div>
-        {/* Subtle secondary accent */}
-        <div className="absolute top-1/3 right-1/4 w-60 h-60 bg-secondary rounded-full mix-blend-multiply filter blur-2xl opacity-5 animate-pulse" style={{animationDelay: '3s'}}></div>
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="min-h-screen overflow-x-clip">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-bg">
+          Skip to content
+        </a>
+        <Navbar intro={intro} />
+        <main id="main">
+          <Hero intro={intro} />
+          {/* Opaque and above the pinned hero, so the page slides up over it */}
+          <div className="relative z-10 bg-bg">
+            <Band items={ROLES} />
+            <Projects />
+            <Experience />
+            <Band items={STACK} reverse />
+            <About />
+            <Recognition />
+          </div>
+        </main>
+        <Contact />
       </div>
-    </div>
+    </MotionConfig>
   );
 }
 

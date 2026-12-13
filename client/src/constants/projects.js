@@ -1,86 +1,131 @@
-// Import project images
-import PathFinderImage from '../assets/projects/PathFinder.png';
+import DarrbakImage from '../assets/projects/darrbak-icon.png';
+import PathFinderImage from '../assets/projects/pathfinder-icon.png';
+import NasaqImage from '../assets/projects/nasaq-icon.png';
+import UtasHubImage from '../assets/projects/utas-hub.svg';
+import WaslImage from '../assets/projects/wasl-icon.jpg';
+import MdawiImage from '../assets/projects/mdawi-icon.png';
+import ZiraTechImage from '../assets/projects/ziratech.png';
+import BankSoharImage from '../assets/projects/banksohar-icon.png';
 import AquaSinkProImage from '../assets/projects/ezone.JPG';
-import HomeGroceryImage from '../assets/projects/Home_Grocery.png';
-
+import AquaAwardPDF from '../assets/certificates/certificate_Aqua_Sink_Pro.pdf';
 
 export const projects = [
   {
-    id: 1,
-    title: "Aqua Sink Pro",
-    description: "A smart IoT-based water heater system designed to improve safety, save energy, and offer remote control through a mobile app.",
-    longDescription: "Aqua Sink Pro solves common water heater problems like shocks, overheating, and energy waste. It uses smart monitoring, automatic shutdowns, and app-based controls to make heaters safer, more efficient, and user-friendly.",
-    technologies: ["IoT", "Mobile App", "Arduino", "Firebase", "React Native"],
-    category: "IoT & Research",
+    id: 'darrbak-experience',
     featured: true,
-    image: AquaSinkProImage,
-    achievements: ["Best Research Paper Award", "Published in IEEE Conference"],
-    color: "#4285F4"
+    title: 'Darrbak Experience',
+    mark: 'D',
+    tagline: 'Experience booking and payments platform',
+    outcome: 'I work on the platform’s data layer: the booking, payment and provider-management schemas, and the architecture behind the payments-gateway migration, identity-provider integration and partner webhooks. I also maintain the CI/CD pipelines across the company’s four repositories.',
+    note: 'Current role, Software Engineer at Darrbak.',
+    stack: ['React', 'TypeScript', 'Node.js'],
+    image: DarrbakImage,
+    imageAlt: 'Darrbak logo',
+    links: [{ label: 'darrbak.om', href: 'https://darrbak.om' }],
   },
   {
-    id: 2,
-    title: "PathFinder",
-    description: "A Web-Based IT Career Path Guidance System designed to help high school students explore and select IT career paths.",
-    longDescription: "PathFinder uses personalized assessments, skills surveys, and AI-driven recommendations to guide students toward suitable IT careers based on their academic performance, skills, and interests.",
-    technologies: ["React", "Node.js", "MongoDB", "Machine Learning", "Express.js"],
-    category: "Web Development",
+    id: 'nasaq',
     featured: true,
+    title: 'Nasaq',
+    mark: 'N',
+    tagline: 'Smart port operations monitoring',
+    outcome: 'Turns existing port infrastructure into real-time operational intelligence: vehicle tracking, gate congestion and throughput monitoring, CO2 emissions visibility, and safety and near-miss trend analysis.',
+    note: '2nd place, SOHAR Port & Freezone Hackathon (Rubban) 2026. Selected from 900+ submitted ideas.',
+    win: '2nd place',
+    stack: ['AI/ML', 'React', 'Node.js'],
+    image: NasaqImage,
+    imageAlt: 'Nasaq logo',
+    links: [],
+  },
+  {
+    id: 'utas-hub',
+    featured: true,
+    title: 'UTAS-Hub',
+    mark: 'U',
+    tagline: 'University course and events platform',
+    outcome: 'A university-wide platform connecting 3,000+ students with course summaries, events and resources.',
+    stack: ['React', 'Node.js', 'Firebase'],
+    image: UtasHubImage,
+    imageAlt: 'UTAS-Hub logo',
+    links: [],
+  },
+  {
+    id: 'mdawi',
+    featured: true,
+    title: 'Mdawi',
+    mark: 'M',
+    tagline: 'Smart health app for chronic and elderly patients',
+    outcome: 'Medication management with personalised reminders, voice alerts in Omani dialect, appointment tracking, predictive adherence insights and caregiver dashboards.',
+    note: 'Best Applicable Project, Mulhim Hackathon 2025.',
+    win: 'Best Applicable Project',
+    stack: ['Flutter', 'Firebase'],
+    image: MdawiImage,
+    imageAlt: 'Mdawi logo',
+    links: [{ label: 'Live site', href: 'https://mdawi.sasaom.com/' }],
+  },
+  {
+    id: 'pathfinder',
+    title: 'PathFinder',
+    mark: 'P',
+    tagline: 'IT career path guidance system',
+    outcome: 'A full-stack recommendation system that pairs decision-tree and KNN models to map student skills, interests and academic performance onto IT career paths, for students aged 15–18.',
+    note: 'Graduation project.',
+    stack: ['React', 'Node.js', 'Python (scikit-learn)'],
+    credits: ['Fahad Masoud Al-Maani', 'Al Waleed Ahmed Abdullah Al-Abdali', 'Majid Ahmed Said Al-Ghamari', 'Lujain Ali Al-Abri'],
     image: PathFinderImage,
-    achievements: ["Helped 500+ students", "Deployed in 3 schools"],
-    color: "#22C55E"
+    imageAlt: 'PathFinder logo',
+    links: [],
   },
   {
-    id: 3,
-    title: "Home Grocery",
-    description: "A platform allowing family members to add grocery items to a shared list, making shopping organization easier for families.",
-    longDescription: "Home Grocery simplifies family shopping with shared lists, real-time synchronization, smart categorization, and collaborative features that make grocery management effortless.",
-    technologies: ["React", "Firebase", "Progressive Web App", "Real-time Database"],
-    category: "Mobile Development",
-    featured: false,
-    image: HomeGroceryImage,
-    achievements: ["Featured in University Showcase"],    color: "#F59E0B"
+    id: 'wasl-ai',
+    title: 'Wasl-AI',
+    mark: 'W',
+    tagline: 'WhatsApp AI assistant',
+    outcome: 'An assistant that handles scheduling, email, CRM tasks and FAQs, with Gmail and Calendar integration and an operator dashboard.',
+    note: 'Winner, Omantel AI Hackathon 2025, under the Rising Omani Startups Program.',
+    win: 'Winner',
+    stack: ['Next.js', 'Node.js', 'Firebase', 'Tailwind CSS'],
+    image: WaslImage,
+    imageAlt: 'Wasl-AI logo',
+    imageFull: true,
+    links: [],
   },
   {
-    id: 4,
-    title: "AI Code Clustering System",
-    description: "A trustworthy AI-driven clustering approach for formative feedback and evaluation of student code.",
-    longDescription: "This research project develops an intelligent system that clusters student code submissions to provide automated feedback and enhance educational outcomes through machine learning.",
-    technologies: ["Python", "Machine Learning", "Natural Language Processing", "Scikit-learn", "TensorFlow"],
-    category: "IoT & Research",
-    featured: true,
-    image: null, // Image not available
-    achievements: ["Best Paper Award IEEE 2025", "Published in Malaysia Conference"],
-    color: "#8B5CF6"
+    id: 'ziratech',
+    title: 'ZiraTech',
+    mark: 'Z',
+    tagline: 'Agri-tech platform',
+    outcome: 'Connects farmers, consumers, retailers, investors and government bodies in one ecosystem, with an AI plant scanner for crop health, a farmer-to-consumer marketplace and land partnership tools.',
+    note: 'Showcased at COMEX Oman 2025.',
+    stack: ['MongoDB', 'Express', 'React', 'Node.js'],
+    image: ZiraTechImage,
+    imageAlt: 'ZiraTech logo',
+    links: [],
   },
   {
-    id: 6,
-    title: "UTAS-hub: Course Summary Platform",
-    description: "A comprehensive course summary platform serving over 3,000+ students across UTAS branches, centralizing academic resources and study materials.",
-    longDescription: "UTAS-hub revolutionizes how students access and manage their academic resources. This platform provides a centralized hub for course materials, summaries, and study resources, serving the entire UTAS student community with advanced search functionality and personalized dashboards.",
-    technologies: ["React.js", "Firebase", "JavaScript", "CSS", "Real-time Database"],
-    category: "Web Development",
-    featured: true,
-    image: null, // Image not available
-    achievements: ["Serving 3,000+ students", "Deployed across UTAS branches"],
-    color: "#06B6D4"
+    id: 'aqua-sink-pro',
+    title: 'Aqua Sink Pro',
+    mark: 'A',
+    tagline: 'IoT water heater controller',
+    outcome: 'Automated temperature control and scald-safety cutoffs, paired with a mobile app for scheduling and monitoring.',
+    note: 'Best Research Paper, ICITEB 2024.',
+    win: 'Best Research Paper',
+    stack: ['IoT hardware', 'Flutter'],
+    credits: ['Yahya Thani Al-Wahaibi', 'Dr. Aisha Nasser Al-Salmi'],
+    image: AquaSinkProImage,
+    imageAlt: 'E-Zone competition logo',
+    links: [{ label: 'Award certificate (PDF)', href: AquaAwardPDF }],
   },
   {
-    id: 7,
-    title: "The Original Prices: Price Comparison App",
-    description: "An app that helps consumers compare real product prices across multiple stores, addressing misleading discount practices.",
-    longDescription: "The Original Prices empowers consumers to make informed purchasing decisions by providing real-time price comparisons across multiple retailers. The app features barcode scanning, map-based store search, and crowdsourced reviews to combat misleading discount practices and help users find genuine deals.",
-    technologies: ["Flutter", "Dart", "Firebase", "Web Scraping", "Google Maps API"],
-    category: "Mobile Development",
-    featured: false,
-    image: null, // Image not available
-    achievements: ["Cross-platform mobile app", "Real-time price tracking"],
-    color: "#F97316"
-  }
-];
-
-export const projectCategories = [
-  "All",
-  "IoT & Research",
-  "Web Development",
-  "Mobile Development",
+    id: 'banksohar-file-manager',
+    title: 'BankSohar File Manager',
+    mark: 'B',
+    tagline: 'OCR document automation',
+    outcome: 'A document management application with OCR-backed search and automated filing.',
+    note: 'Private application.',
+    stack: ['React', 'Node.js', 'OCR pipeline'],
+    image: BankSoharImage,
+    imageAlt: 'Sohar International logo',
+    links: [],
+  },
 ];

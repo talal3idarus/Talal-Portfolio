@@ -1,207 +1,255 @@
-import React from 'react';
-import { personalInfo } from '../constants/socials';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { personalInfo, socialLinks, stats } from '../constants/socials';
+import { projects } from '../constants/projects';
+import PortraitHero from '../assets/profile/portrait-hero.jpg';
+import Words from './Words';
+import TypeOnce from './TypeOnce';
 
-const Hero = () => {
+// Same geometry as lucide-react's ArrowUpRight (the package is declared but not installed).
+function ArrowUpRight({ className = '' }) {
   return (
-    <section className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Cyberpunk Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-black"></div>
-      <div className="absolute inset-0 bg-hexagon opacity-20"></div>
-      <div className="absolute inset-0 bg-circuit opacity-10"></div>
-      
-      {/* Particle System */}
-      <div className="particles-container">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="particle"
-            style={{
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 8}s`,
-              animationDuration: `${8 + Math.random() * 4}s`
-            }}
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M7 7h10v10" />
+      <path d="M7 17 17 7" />
+    </svg>
+  );
+}
+
+export const INTRO_KEY = 'intro-seen';
+const SOLO_MS = 900; // portrait fade-in plus progress line
+const RELEASE_MS = 1900; // portrait has landed and the tiles are in
+const LAND = { duration: 0.7, ease: [0.65, 0, 0.35, 1] };
+// Tiles start popping in while the portrait is landing.
+const TILE_START = { intro: 1.1, normal: 0.1 };
+
+function Tile({ as = 'div', index, start, still = false, innerRef, className = '', children, ...rest }) {
+  const reduce = useReducedMotion();
+  const Component = motion[as];
+  return (
+    <Component
+      ref={innerRef}
+      initial={reduce || still ? false : { opacity: 0, scale: 0.94, y: 16 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: 'easeOut', delay: start + index * 0.07 }}
+      className={className}
+      {...rest}
+    >
+      {children}
+    </Component>
+  );
+}
+
+function PortraitImage() {
+  return (
+    <img
+      src={PortraitHero}
+      alt={`Portrait of ${personalInfo.name}`}
+      width="1080"
+      height="1080"
+      className="h-full w-full object-cover object-[center_30%]"
+    />
+  );
+}
+
+// Same frame in both places: the intro hands this element to the tile via layoutId,
+// and borderRadius is a style so framer-motion keeps the corners true while scaling.
+function PortraitFrame({ className = '', ...rest }) {
+  return (
+    <motion.div
+      layoutId="portrait"
+      style={{ borderRadius: 20 }}
+      className={`overflow-hidden border border-tile-line bg-tile ${className}`}
+      {...rest}
+    >
+      <PortraitImage />
+    </motion.div>
+  );
+}
+
+export default function Hero({ intro = false }) {
+  const [solo, setSolo] = useState(intro);
+  const [overlayDone, setOverlayDone] = useState(!intro);
+  const [soloSize, setSoloSize] = useState(null);
+  const slotRef = useRef(null);
+  const start = intro ? TILE_START.intro : TILE_START.normal;
+  const reduce = useReducedMotion();
+  const heroRef = useRef(null);
+  // Plain scrollY over the hero's height: a useScroll target would track the pinned (sticky) box and never progress.
+  const { scrollY } = useScroll();
+  const progress = useTransform(scrollY, (y) => {
+    const h = heroRef.current ? heroRef.current.offsetHeight : 1;
+    // On phones the hero is several screens tall, so only its last screen fades; earlier tiles stay readable.
+    const from = window.innerWidth >= 1024 ? 0 : Math.max(h - window.innerHeight, 0);
+    return Math.min(Math.max((y - from) / (h - from || 1), 0), 1);
+  });
+  const scale = useTransform(progress, (p) => 1 - p * (window.innerWidth >= 1024 ? 0.06 : 0.03));
+  const opacity = useTransform(progress, (p) => 1 - p * (window.innerWidth >= 1024 ? 0.65 : 0.5));
+
+  // Size the solo portrait to the slot's aspect so the hand-off is a pure move + uniform scale.
+  useLayoutEffect(() => {
+    if (!intro) return;
+    const slot = slotRef.current.getBoundingClientRect();
+    const width = window.innerWidth < 640 ? 200 : 260;
+    setSoloSize({ width, height: Math.round((width * slot.height) / slot.width) });
+  }, [intro]);
+
+  useEffect(() => {
+    if (!intro) return undefined;
+    try {
+      window.sessionStorage.setItem(INTRO_KEY, '1');
+    } catch (error) {
+      // Storage blocked: the intro simply plays again next load.
+    }
+    const root = document.documentElement;
+    root.style.overflow = 'hidden';
+    const land = setTimeout(() => setSolo(false), SOLO_MS);
+    const release = setTimeout(() => {
+      root.style.overflow = '';
+      setOverlayDone(true);
+    }, RELEASE_MS);
+    return () => {
+      clearTimeout(land);
+      clearTimeout(release);
+      root.style.overflow = '';
+    };
+  }, [intro]);
+
+  return (
+    <section ref={heroRef} aria-labelledby="hero-title" className={`gutter ${reduce ? '' : 'lg:sticky lg:top-0'} pb-3 pt-[76px] min-[1440px]:pb-4 min-[1440px]:pt-20`}>
+      {!overlayDone && (
+        <>
+          <motion.div
+            aria-hidden="true"
+            className="fixed inset-x-0 top-0 z-[80] h-[2px] origin-left bg-ink/30"
+            initial={{ scaleX: 0, opacity: 1 }}
+            animate={{ scaleX: 1, opacity: solo ? 1 : 0 }}
+            transition={{ scaleX: { duration: 0.7, delay: 0.15, ease: 'linear' }, opacity: { duration: 0.3 } }}
           />
-        ))}
-      </div>
-      
-      {/* 3D Floating Shapes */}
-      <div className="absolute top-20 left-16 w-32 h-32 shape-floating shape-cube hidden md:block"></div>
-      <div className="absolute bottom-32 right-20 w-24 h-24 shape-floating hidden md:block" style={{animationDelay: '2s'}}></div>
-      <div className="absolute top-1/3 right-32 w-16 h-16 shape-floating hidden md:block" style={{animationDelay: '4s'}}></div>
-      
-      {/* Terminal-style geometric decorations */}
-      <div className="absolute top-40 left-8 w-2 h-20 bg-gradient-to-b from-primary via-accent-orange to-transparent hidden lg:block"></div>
-      <div className="absolute bottom-40 right-8 w-20 h-2 bg-gradient-to-r from-accent-gold via-primary to-transparent hidden lg:block"></div>
-      <div className="absolute top-1/2 left-4 w-1 h-1 bg-primary animate-pulse hidden lg:block"></div>
-      
-      <div className="container mx-auto px-4 py-16 md:py-0 flex flex-col lg:flex-row items-center justify-between max-w-7xl relative z-10 gap-8 lg:gap-16">
-        {/* Left Content */}
-        <div className="flex-1 max-w-2xl text-center lg:text-left animate-slideInLeft">
-          {/* Greeting */}
-          <div className="mb-6">
-            <div className="terminal-window mb-6">
-              <div className="terminal-header">
-                <div className="terminal-dot red"></div>
-                <div className="terminal-dot yellow"></div>
-                <div className="terminal-dot green"></div>
-                <span className="text-text-muted text-sm ml-4">~/portfolio/welcome</span>
-              </div>
-              <div className="terminal-content">
-                <span className="text-primary">$</span> <span className="typing-cursor">whoami</span>
-                <br />
-                <span className="text-accent-orange">→ {personalInfo.name}</span>
-              </div>
+          {solo && soloSize && (
+            <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center">
+              <PortraitFrame
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ opacity: { duration: 0.3, ease: 'easeOut' } }}
+                className="shrink-0"
+                style={{ borderRadius: 20, width: soloSize.width, height: soloSize.height }}
+              />
             </div>
-            
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 leading-tight">
-              <span className="text-hologram" data-text={personalInfo.name}>{personalInfo.name}</span>
-            </h1>
-            <h2 className="text-lg sm:text-xl md:text-2xl text-text-muted mb-6 font-medium border-cyber p-4 rounded-lg">
-              {personalInfo.title}
-            </h2>
+          )}
+        </>
+      )}
+      <motion.div style={reduce ? undefined : { scale, opacity }} className="bento">
+        <Tile index={0} start={start} className="tile area-name flex flex-col justify-between gap-16 lg:gap-2">
+          <p className="label">{personalInfo.title} · {personalInfo.location}</p>
+          <div className="[container-type:inline-size]">
+            {/* Sized to the tile's width (cqi) so the name fills the line; the vh cap keeps short screens on one page */}
+            <motion.h1 id="hero-title" initial="hidden" animate="shown" className="text-bento font-semibold [font-size:min(19.3cqi,calc(14vh-50px))]">
+              <span className="block whitespace-nowrap"><Words text={personalInfo.firstName} delay={start + 0.3} /></span>{' '}
+              {/* 1.39em makes the serif surname measure the same width as the first name above it */}
+              <span className="block whitespace-nowrap font-serif text-[1.39em] font-normal italic leading-[0.95]"><Words text={personalInfo.lastName} delay={start + 0.44} /></span>
+            </motion.h1>
+            <motion.p
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: 'easeOut', delay: start + 0.6 }}
+              className="mt-6 max-w-[40ch] text-lg leading-snug text-muted lg:mt-[clamp(0.5rem,calc(4vh-1.25rem),2rem)] lg:text-[clamp(0.9375rem,min(1.3vw,2.4vh),1.375rem)]">
+              I build{' '}
+              <em className="font-serif text-[1.12em] italic text-accent">production web and mobile products</em>{' '}
+              for the Omani market, from React and TypeScript front ends to Node.js services and the data layers behind them.
+            </motion.p>
           </div>
+        </Tile>
 
-          {/* Tagline */}
-          <p className="text-base sm:text-lg md:text-xl text-text-muted mb-6 md:mb-8 leading-relaxed glass-morphism p-6 rounded-2xl border border-white/10 backdrop-blur-sm">
-            {personalInfo.tagline}
-          </p>
+        <Tile
+          index={1}
+          start={start}
+          still={intro}
+          innerRef={slotRef}
+          className="area-photo relative aspect-[4/5] max-h-[420px] w-full sm:max-h-none lg:aspect-auto"
+        >
+          {!solo && <PortraitFrame transition={{ layout: LAND }} className="absolute inset-0 z-10" />}
+        </Tile>
 
-          {/* Quick Bio */}
-          <p className="text-sm sm:text-base md:text-lg text-text-muted mb-8 md:mb-10 leading-relaxed opacity-90 glass-morphism p-4 rounded-xl border border-white/5">
-            {personalInfo.bio.short}
-          </p>
-
-          {/* Stats Row - Mobile-first responsive grid */}
-          <div className="masonry-grid gap-4 sm:gap-6 mb-8 md:mb-10">
-            <div className="masonry-item">
-              <div className="text-center card-isometric p-4 rounded-xl border-cyber">
-                <div className="text-xl sm:text-2xl font-bold text-glitch" data-text={personalInfo.stats.projectsCompleted}>{personalInfo.stats.projectsCompleted}</div>
-                <div className="text-xs sm:text-sm text-text-muted">Projects</div>
-              </div>
-            </div>
-            <div className="masonry-item">
-              <div className="text-center card-isometric p-4 rounded-xl border-cyber">
-                <div className="text-xl sm:text-2xl font-bold text-glitch" data-text={personalInfo.stats.papersPublished}>{personalInfo.stats.papersPublished}</div>
-                <div className="text-xs sm:text-sm text-text-muted">Publications</div>
-              </div>
-            </div>
-            <div className="masonry-item">
-              <div className="text-center card-isometric p-4 rounded-xl border-cyber">
-                <div className="text-xl sm:text-2xl font-bold text-glitch" data-text={personalInfo.stats.competitionsWon}>{personalInfo.stats.competitionsWon}</div>
-                <div className="text-xs sm:text-sm text-text-muted">Awards</div>
-              </div>
-            </div>
-            <div className="masonry-item">
-              <div className="text-center card-isometric p-4 rounded-xl border-cyber">
-                <div className="text-xl sm:text-2xl font-bold text-glitch" data-text={personalInfo.stats.technologiesMastered}>{personalInfo.stats.technologiesMastered}</div>
-                <div className="text-xs sm:text-sm text-text-muted">Technologies</div>
-              </div>
-            </div>
+        <Tile index={2} start={start} className="tile area-about flex flex-col justify-between gap-10">
+          <p className="label">Now</p>
+          <div>
+            <p className="text-2xl font-medium leading-tight tracking-tight text-ink lg:text-[clamp(1.5rem,min(2.1vw,3.8vh),2.5rem)]"><TypeOnce text={personalInfo.now} delay={start + 0.7} /></p>
+            <p className="mt-3 hidden text-sm text-muted [@media(min-width:1024px)_and_(min-height:800px)]:block">{personalInfo.focus}</p>
+            <p className="mt-5 text-sm text-muted [@media(min-width:1024px)_and_(min-height:860px)]:hidden">{personalInfo.highlights.join(' · ')}</p>
+            <dl className="mt-5 hidden grid-cols-3 gap-4 border-t border-tile-line pt-4 [@media(min-width:1024px)_and_(min-height:860px)]:grid">
+              {stats.map((s) => (
+                <div key={s.label} className="flex flex-col-reverse">
+                  <dt className="mt-1 text-xs text-faint">{s.label}</dt>
+                  <dd className="text-2xl font-medium tabular-nums text-ink">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
+        </Tile>
 
-          {/* CTA Buttons - Mobile-optimized */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6">
-            <a 
-              href="#projects" 
-              className="btn-neon justify-center flex items-center gap-2"
-            >
-              <span>View My Work</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="m9 18 6-6-6-6"/>
-              </svg>
-            </a>
-            <a 
-              href={personalInfo.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer" 
-              className="btn-neon justify-center flex items-center gap-2"
-              style={{'--primary': 'var(--accent-orange)'}}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14,2 14,8 20,8"/>
-                <line x1="16" y1="13" x2="8" y2="13"/>
-                <line x1="16" y1="17" x2="8" y2="17"/>
-              </svg>
-              <span>Download CV</span>
-            </a>
-          </div>
-
-          {/* Desktop additional button */}
-          <div className="hidden sm:block">
-            <a 
-              href="#contact" 
-              className="btn btn-secondary btn-mobile"
-            >
-              <span>Let's Talk</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-              </svg>
-            </a>
-          </div>
-
-          {/* Location & Availability - Mobile responsive */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mt-6 sm:mt-8 text-text-muted text-sm sm:text-base">
-            <div className="flex items-center gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                <circle cx="12" cy="10" r="3"/>
-              </svg>
+        <Tile
+          as="a"
+          index={3}
+          start={start}
+          href={`mailto:${personalInfo.email}`}
+          className="area-talk flex min-h-[220px] flex-col justify-between gap-10 rounded-[20px] bg-accent p-6 text-bg transition-colors duration-200 hover:bg-accent-hover xl:p-8"
+        >
+          <span className="flex items-start justify-between gap-4">
+            <span className="text-sm font-medium">Have a role or a project?</span>
+            <ArrowUpRight className="h-7 w-7 shrink-0" />
+          </span>
+          <span>
+            <span className="block text-talk font-medium">
+              Let&apos;s <em className="font-serif text-[1.08em] font-normal italic">talk</em>
+            </span>
+            <span className="mt-5 hidden flex-wrap gap-x-6 gap-y-1 border-t border-bg/25 pt-4 text-sm font-medium [@media(min-width:1024px)_and_(min-height:700px)]:flex">
+              <span>{personalInfo.email}</span>
               <span>{personalInfo.location}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-secondary rounded-full animate-pulse"></div>
-              <span>Available for opportunities</span>
-            </div>
-          </div>
-        </div>
+            </span>
+          </span>
+        </Tile>
 
-        {/* Right Content - Profile Image - Mobile responsive */}
-        <div className="flex-1 flex justify-center animate-slideInRight order-first lg:order-last">
-          <div className="relative">
-            {/* Main profile image - Responsive sizing */}
-            <div className="relative z-10">
-              <div className="w-64 h-64 sm:w-72 sm:h-72 md:w-80 md:h-80 lg:w-96 lg:h-96 card-isometric border-cyber overflow-hidden">
-                <img 
-                  src={personalInfo.avatar} 
-                  alt={personalInfo.name}
-                  className="w-full h-full object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/20 via-transparent to-accent-orange/20"></div>
-                {/* Holographic overlay */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/10 to-transparent animate-pulse"></div>
-              </div>
-            </div>
-            
-            {/* Decorative rings - Hidden on small mobile for performance */}
-            <div className="hidden sm:block absolute inset-0 rounded-full border-2 border-primary/30 animate-pulse"></div>
-            <div className="hidden sm:block absolute -inset-4 rounded-full border border-secondary/20 animate-pulse" style={{animationDelay: '1s'}}></div>
-            
-            {/* Floating tech icons - Responsive positioning */}
-            <div className="absolute -top-2 -right-2 sm:-top-4 sm:-right-4 w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 backdrop-blur-sm rounded-full flex items-center justify-center animate-float glass-morphism border border-primary/20 shadow-enhanced">
-              <span className="text-lg sm:text-2xl">⚛️</span>
-            </div>
-            <div className="absolute -bottom-2 -left-2 sm:-bottom-4 sm:-left-4 w-12 h-12 sm:w-16 sm:h-16 bg-secondary/10 backdrop-blur-sm rounded-full flex items-center justify-center animate-float glass-morphism border border-secondary/20 shadow-enhanced" style={{animationDelay: '1.5s'}}>
-              <span className="text-lg sm:text-2xl">🤖</span>
-            </div>
-            <div className="hidden sm:block absolute top-1/4 -left-8 w-12 h-12 bg-accent/10 backdrop-blur-sm rounded-full flex items-center justify-center animate-float glass-morphism border border-accent/20 shadow-enhanced" style={{animationDelay: '2.5s'}}>
-              <span className="text-xl">🎨</span>
-            </div>
-          </div>
-        </div>
-      </div>
+        <Tile index={4} start={start} className="tile area-work flex flex-col justify-between gap-8">
+          <p className="label">Selected work</p>
+          <ol>
+            {projects.map((p, i) => (
+              <li key={p.id}>
+                <a
+                  href={`#project-${p.id}`}
+                  className="grid grid-cols-[2rem_1fr] items-baseline gap-x-2 border-t border-tile-line py-2.5 text-ink transition-colors duration-200 hover:text-accent lg:py-[clamp(0.25rem,0.9vh,1rem)]"
+                >
+                  <span className="text-xs tabular-nums text-faint">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium lg:text-[clamp(1rem,min(1.2vw,2vh),1.25rem)]">{p.title}</span>
+                    <span className="hidden truncate text-sm text-faint [@media(min-width:1024px)_and_(min-height:1250px)]:block">{p.tagline}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </Tile>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-        <div className="flex flex-col items-center text-text-muted">
-          <span className="text-sm mb-2">Scroll to explore</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="m6 9 6 6 6-6"/>
-          </svg>
-        </div>
-      </div>
+        <Tile index={5} start={start} className="tile area-links flex flex-col justify-between gap-8">
+          <p className="label">Elsewhere</p>
+          <ul className="flex items-center justify-between gap-4">
+            {socialLinks.map((s) => (
+              <li key={s.platform}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-ink transition-colors duration-200 hover:text-accent">
+                  {s.platform}<ArrowUpRight className="h-4 w-4 text-faint" />
+                </a>
+                <span className="mt-1 hidden text-xs text-faint [@media(min-width:1024px)_and_(min-height:800px)]:block">{s.handle}</span>
+              </li>
+            ))}
+            <li>
+              <a href={personalInfo.resumeUrl} download={personalInfo.resumeFileName} className="inline-flex items-center gap-1 font-medium text-ink transition-colors duration-200 hover:text-accent">
+                CV<span className="sr-only"> (download PDF)</span><ArrowUpRight className="h-4 w-4 rotate-90 text-faint" />
+              </a>
+              <span className="mt-1 hidden text-xs text-faint [@media(min-width:1024px)_and_(min-height:800px)]:block">PDF</span>
+            </li>
+          </ul>
+        </Tile>
+      </motion.div>
     </section>
   );
-};
-
-export default Hero;
+}

@@ -1,2 +1,70 @@
-/* Import the organized styles */
-@import './styles/index.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { position: relative; background-color: #0C0C0B; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  body { @apply bg-bg font-sans text-ink antialiased; }
+  ::selection { background-color: #E0624E; color: #0C0C0B; }
+  :focus-visible { outline: 2px solid #E0624E; outline-offset: 3px; }
+}
+
+@layer components {
+  /* Page content lines up with the text inside the bento tiles: outer gutter + tile padding. */
+  .wrap { @apply w-full px-9 xl:px-11 min-[1440px]:px-12; }
+  .gutter { @apply w-full px-3 min-[1440px]:px-4; }
+  .label { @apply text-xs uppercase tracking-[0.14em] text-faint; }
+  .link { @apply text-ink underline decoration-line-link decoration-1 underline-offset-4 transition-colors duration-200 hover:text-accent; }
+  .tile { @apply rounded-[20px] border border-tile-line bg-tile p-6 xl:p-8; }
+  /* Outlined type: the fill matches the page, so only the outer edge of the 2px stroke shows. */
+  .outline-type { color: #0C0C0B; -webkit-text-stroke: 2px #45443F; paint-order: stroke fill; }
+
+  .bento {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "name" "photo" "about" "talk" "work" "links";
+  }
+  @media (min-width: 640px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas: "name name" "photo about" "work work" "talk links";
+    }
+  }
+  @media (min-width: 1024px) {
+    .bento {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-areas:
+        "name name name name photo photo photo photo work work work work"
+        "name name name name photo photo photo photo work work work work"
+        "about about about about talk talk talk talk work work work work"
+        "about about about about talk talk talk talk links links links links";
+    }
+  }
+  /* Desktop with enough height: the grid is exactly one screen under the nav. */
+  @media (min-width: 1024px) and (min-height: 700px) {
+    .bento {
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      height: calc(100vh - 64px - 24px);
+      height: calc(100svh - 64px - 24px);
+    }
+  }
+  @media (min-width: 1440px) {
+    .bento { gap: 16px; }
+  }
+  @media (min-width: 1440px) and (min-height: 700px) {
+    .bento {
+      height: calc(100vh - 64px - 32px);
+      height: calc(100svh - 64px - 32px);
+    }
+  }
+  .area-name { grid-area: name; }
+  .area-photo { grid-area: photo; }
+  .area-about { grid-area: about; }
+  .area-talk { grid-area: talk; }
+  .area-work { grid-area: work; }
+  .area-links { grid-area: links; }
+}
